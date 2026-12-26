@@ -1,4 +1,4 @@
-# JA Beats · JA M-EQ 0.1.0
+# JA M4-EQ 0.1.2
 
 Primera versión de prueba, VST3 mono y estéreo. Referencia visual vertical elegida por JA Beats. Las capturas Neutral.png y Smooth.png proceden del editor JUCE a 362 × 1086. El editor abre a 264 × 792 y permite cambiar el tamaño.
 
@@ -8,14 +8,14 @@ Primera versión de prueba, VST3 mono y estéreo. Referencia visual vertical ele
 2. Si usas GitHub Desktop, copia todo el contenido extraído a la raíz del repositorio, incluida la carpeta .github. Haz Commit y Push.
 3. Si usas el navegador, entra en Add file → Upload files, sube los archivos visibles extraídos y confirma con Commit changes. Comprueba si aparece .github/workflows/windows.yml. Si falta, usa Add file → Create new file y escribe exactamente `.github/workflows/windows.yml`. Pega todo el contenido de Windows.txt y confirma con Commit changes. Windows.txt es una copia de respaldo.
 4. Abre Actions → JA M-EQ Windows. El flujo se inicia con cada push y también permite Run workflow. Ejecuta las pruebas del motor, compila VST3 con Visual Studio 2022 y prepara el artefacto JA-M-EQ-Windows-x64.
-5. Descarga y extrae ese artefacto. Copia la carpeta completa JA M-EQ.vst3 en `C:\Program Files\Common Files\VST3`. Conserva su estructura interna. En FL Studio abre Options → Manage plugins → Find installed plugins. Carga JA M-EQ como efecto de mezclador.
+5. Descarga y extrae ese artefacto. Copia la carpeta completa JA M4-EQ.vst3 en `C:\Program Files\Common Files\VST3`. Conserva su estructura interna. En FL Studio abre Options → Manage plugins → Find installed plugins. Carga JA M-EQ como efecto de mezclador.
 6. Comienza con monitores a bajo volumen. Air y las otras bandas se suman y pueden sobrepasar 0 dBFS. Baja Output antes de aplicar realces fuertes.
 
 ## Uso
 
 - Arrastra verticalmente, usa la rueda o haz doble clic para restablecer. Mantén Shift desde el inicio del arrastre para ajuste fino.
-- El nombre JA M-EQ funciona como control de salida de −12 a +12 dB. Al pasar sobre una perilla aparece el valor en el encabezado.
-- EQ IN conmuta entre señal procesada y directa. Smooth reduce un 18 % el realce nominal en dB de Air y un 8 % el realce de 2,5 kHz. Conserva los graves. Es una opción de JA Beats sin calibración de Antelope.
+- El nombre JA M4-EQ funciona como control de salida de −12 a +12 dB. Al pasar sobre una perilla aparece el valor en el encabezado.
+- EQ IN conmuta entre señal procesada y directa. Smooth reduce un 18 % el realce nominal en dB de Air y un 8 % el realce de 2,5 kHz. Puede afectar levemente otras frecuencias por la suma en paralelo. Es una opción de JA Beats sin calibración de Antelope.
 - El indicador SIGNAL detecta picos de salida desde −40 dBFS y PEAK a partir de 0 dBFS. Son referencias digitales. El plugin no limita la salida.
 - Primer ensayo de escucha sobre una voz con agudos suaves. Prueba Air en 10 kHz, ganancia 2 y las cinco bandas a cero. Iguala el volumen con Output antes de comparar Smooth o bypass.
 

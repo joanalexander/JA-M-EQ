@@ -40,7 +40,7 @@ public:
   const float peak=engine.process(b.getArrayOfWritePointers(),b.getNumChannels(),b.getNumSamples());
   if(peak>meter.load())meter.store(peak);
  }
- const String getName()const override{return "JA M-EQ";}
+ const String getName()const override{return "JA M4-EQ";}
  bool acceptsMidi()const override{return false;}
  bool producesMidi()const override{return false;}
  bool isMidiEffect()const override{return false;}
@@ -119,6 +119,33 @@ public:
    auto l=panel.getPixelAt(k.x-10,y+1),r=panel.getPixelAt(k.x+10,y+1);
    for(int x=-8;x<=8;x++)panel.setPixelAt(k.x+x,y,l.interpolatedWith(r,(x+9)/18.f));
   }
+  // Rebuild the top strip from unprinted aluminium at both sides.
+  for(int y=25;y<167;++y)for(int x=205;x<=522;++x){
+   const int offset=(x-205)%60;
+   auto left=panel.getPixelAt(137+offset,y);
+   auto right=panel.getPixelAt(530+offset,y);
+   panel.setPixelAt(x,y,left.interpolatedWith(right,(x-205)/317.f));
+  }
+  Graphics art(panel);
+  art.setFont(Font(FontOptions(78.f,Font::bold)).withHorizontalScale(.83f));
+  art.setColour(Colour(0x70062037));
+  art.drawText("JA M4-EQ",110,28,504,98,Justification::centred);
+  art.setColour(Colour(0xfff6f5ed));
+  art.drawText("JA M4-EQ",110,25,504,98,Justification::centred);
+  // Fixed optical layers over the caps. Keep the molded texture and grip.
+  for(auto k:knobs){
+   float x=float(k.x),y=float(k.y),r=float(k.y-k.top)-2;
+   ColourGradient shading(Colour(0x41ffffff),x-r*.54f,y-r*.78f,
+                         Colour(0x5307070a),x+r*.5f,y+r*.68f,false);
+   shading.addColour(.41,Colour(0x12ffffff));
+   shading.addColour(.58,Colour(0x0d080809));
+   art.setGradientFill(shading);art.fillEllipse(x-r,y-r,2*r,2*r);
+   ColourGradient edge(Colour(0x00000000),x,y,Colour(0x50000000),x+r,y,true);
+   edge.addColour(.84,Colour(0x00000000));edge.addColour(.96,Colour(0x22000000));
+   art.setGradientFill(edge);art.fillEllipse(x-r,y-r,2*r,2*r);
+   Path rim;rim.addCentredArc(x,y,r-3,r-3,0,-1.38f,-.16f,true);
+   art.setColour(Colour(0x66ffffff));art.strokePath(rim,PathStrokeType(2.f));
+  }
   setResizable(true,true);setResizeLimits(180,540,724,2172);
   getConstrainer()->setFixedAspectRatio(1./3.);setSize(264,792);startTimerHz(40);
  }
@@ -146,10 +173,25 @@ public:
   g.setImageResamplingQuality(Graphics::highResamplingQuality);
   g.drawImageAt(panel,0,0);
   for(auto k:knobs){
-   Path p;p.addRoundedRectangle(-5.f,float(k.top-k.y),10.f,52.f,4.f);
-   auto a=AffineTransform::rotation(angle(k.id,params[k.id]->getValue())).translated(float(k.x),float(k.y));
-   g.setColour(Colours::black.withAlpha(.48f));g.strokePath(p,PathStrokeType(2.6f),a);
-   g.setColour(Colour(0xfff6ebce));g.fillPath(p,a);
+   float rotation=angle(k.id,params[k.id]->getValue());
+   auto a=AffineTransform::rotation(rotation).translated(float(k.x),float(k.y));
+   float top=float(k.top-k.y)+2;
+   Path p;p.addRoundedRectangle(-5.25f,top,10.5f,50.f,5.f);
+   g.setColour(Colour(0x68090704));g.fillPath(p,a.translated(1.6f,2.4f));
+   g.setColour(Colour(0x990f0b05));g.strokePath(p,PathStrokeType(2.3f),a);
+   float x=float(k.x),y=float(k.y);
+   g.setGradientFill(ColourGradient(Colour(0xfffffff9),x-39,y-50,Colour(0xffd8c9a2),x+46,y+51,false));
+   g.fillPath(p,a);
+   // Ridge highlights follow the dial, while the light stays at upper left.
+   for(int j=0;j<56;++j){
+    float t=rotation+j*float(2*ja::pi/56),sn=std::sin(t),cs=std::cos(t);
+    if(cs>-.18f)continue;
+    float r=-top+10.f,xx=x+r*sn,yy=y-r*cs*.95f;
+    float len=18.f*(-cs);
+    g.setColour(Colour(0x6605090d));g.drawLine(xx,yy,xx,yy+len,2.f);
+    g.setColour(Colours::white.withAlpha(.115f-.073f*sn));
+    g.drawLine(xx-2,yy+1,xx-2,yy+len,1.6f);
+   }
   }
   lamp(g,95,522,clip>0,true);lamp(g,95,564,signal>0);
   lamp(g,442,1919,params[8]->getValue()>.5f);lamp(g,442,2020,params[9]->getValue()>.5f);
@@ -157,9 +199,9 @@ public:
   if(i>=0&&i<8){
    float v=params[i]->convertFrom0to1(params[i]->getValue());
    String value=i==5?airNames[roundToInt(v)]:String(v,1)+(i==7?" dB":"");
-   g.setColour(Colour(0xef071621));g.fillRoundedRectangle(103.f,89.f,518.f,76.f,10.f);
-   g.setColour(Colours::white);g.setFont(Font(FontOptions(37.f,Font::bold)));
-   g.drawText(String(names[i])+"   "+value,103,89,518,76,Justification::centred);
+   g.setColour(Colour(0xef071621));g.fillRoundedRectangle(139.f,116.f,446.f,60.f,11.f);
+   g.setColour(Colours::white);g.setFont(Font(FontOptions(35.f,Font::bold)));
+   g.drawText((i==7?String("Output"):String(names[i]))+"   "+value,139,116,446,60,Justification::centred);
   }
  }
 };

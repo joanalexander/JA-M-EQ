@@ -1,10 +1,10 @@
 <!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>JA M-EQ · Calibración</title>
+<title>JA M4-EQ · Calibración</title>
 <style>
 body{background:#08111d;color:#e9eff5;max-width:800px;margin:5vh auto;padding:20px;font:16px/1.55 system-ui}
 main{border:1px solid #304158;background:#101f32;padding:24px;border-radius:14px}b,h2{color:#7ddfff}h1{margin:6px 0 14px}button,input{background:#254263;color:white;padding:12px;border:none;border-radius:7px;max-width:90%}button{font-weight:bold;cursor:pointer;background:#0069a5}label{display:block;margin:16px 0}input{display:block;margin-top:6px}td,th{text-align:right;padding:6px;border-bottom:1px solid #39495b}table{width:100%;font-variant-numeric:tabular-nums}small{color:#b9c8db}
 </style>
-<b>JA BEATS &nbsp; / &nbsp; JA M-EQ</b><h1>Comparar con el equipo físico</h1>
+<b>JA BEATS &nbsp; / &nbsp; JA M4-EQ</b><h1>Comparar con el equipo físico</h1>
 <main><b>01 &nbsp; Señal de medición</b>
 <p>Genera tonos escalonados de 10 Hz a 40 kHz a −30 dBFS. Desactiva los monitores antes de enviarlos al equipo. Usa una conexión de línea y deja margen para el realce.</p>
 <button id="generate">Guardar WAV · 96 kHz</button>
@@ -12,7 +12,7 @@ main{border:1px solid #304158;background:#101f32;padding:24px;border-radius:14px
 <p>Graba desde el inicio del archivo, sin recortes ni normalización. Usa el mismo recorrido de conversión y la misma ganancia de entrada y salida para ambas capturas de hardware. Exporta el plugin por separado con Output en 0, EQ IN activado y Smooth apagado. Ajusta solo una banda a la vez.</p>
 <label>Equipo en bypass<input id="base" type="file" accept=".wav"></label>
 <label>Equipo activo<input id="hw" type="file" accept=".wav"></label>
-<label>JA M-EQ con el mismo ajuste<input id="fx" type="file" accept=".wav"></label>
+<label>JA M4-EQ con el mismo ajuste<input id="fx" type="file" accept=".wav"></label>
 <small>WAV de 96 kHz. Se analiza el primer canal. Mantén el desfase por debajo de 100 ms. Todo se procesa localmente.</small>
 <p><button id="compare">Comparar magnitud</button> <button id="save" hidden>Guardar CSV</button></p>
 <div id="msg" role="status"></div><table id="rows"></table></main>

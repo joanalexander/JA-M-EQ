@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(JAMEQ VERSION 0.1.0 LANGUAGES C CXX)
+project(JAMEQ VERSION 0.1.2 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 add_executable(checkEQ test.cpp)
 add_executable(verifyEQ verify.cpp)
@@ -17,7 +17,7 @@ juce_add_binary_data(Panel SOURCES panel.png)
 set_target_properties(Panel PROPERTIES POSITION_INDEPENDENT_CODE ON)
 juce_add_plugin(JAMEQ COMPANY_NAME "JA Beats" BUNDLE_ID "audio.jabeats.meq"
  PLUGIN_MANUFACTURER_CODE JaBt PLUGIN_CODE JmeQ FORMATS VST3
- VST3_CATEGORIES Fx EQ PRODUCT_NAME "JA M-EQ" COPY_PLUGIN_AFTER_BUILD FALSE)
+ VST3_CATEGORIES Fx EQ PRODUCT_NAME "JA M4-EQ" COPY_PLUGIN_AFTER_BUILD FALSE)
 target_sources(JAMEQ PRIVATE Plugin.cpp)
 target_compile_definitions(JAMEQ PUBLIC JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0 JUCE_VST3_CAN_REPLACE_VST2=0)
 target_link_libraries(JAMEQ PRIVATE Panel juce::juce_audio_processors PUBLIC juce::juce_recommended_config_flags)
