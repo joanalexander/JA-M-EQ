@@ -1,0 +1,58 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JA M-EQ · Calibración</title>
+<style>
+body{background:#08111d;color:#e9eff5;max-width:800px;margin:5vh auto;padding:20px;font:16px/1.55 system-ui}
+main{border:1px solid #304158;background:#101f32;padding:24px;border-radius:14px}b,h2{color:#7ddfff}h1{margin:6px 0 14px}button,input{background:#254263;color:white;padding:12px;border:none;border-radius:7px;max-width:90%}button{font-weight:bold;cursor:pointer;background:#0069a5}label{display:block;margin:16px 0}input{display:block;margin-top:6px}td,th{text-align:right;padding:6px;border-bottom:1px solid #39495b}table{width:100%;font-variant-numeric:tabular-nums}small{color:#b9c8db}
+</style>
+<b>JA BEATS &nbsp; / &nbsp; JA M-EQ</b><h1>Comparar con el equipo físico</h1>
+<main><b>01 &nbsp; Señal de medición</b>
+<p>Genera tonos escalonados de 10 Hz a 40 kHz a −30 dBFS. Desactiva los monitores antes de enviarlos al equipo. Usa una conexión de línea y deja margen para el realce.</p>
+<button id="generate">Guardar WAV · 96 kHz</button>
+<p><b>02 &nbsp; Tres capturas</b></p>
+<p>Graba desde el inicio del archivo, sin recortes ni normalización. Usa el mismo recorrido de conversión y la misma ganancia de entrada y salida para ambas capturas de hardware. Exporta el plugin por separado con Output en 0, EQ IN activado y Smooth apagado. Ajusta solo una banda a la vez.</p>
+<label>Equipo en bypass<input id="base" type="file" accept=".wav"></label>
+<label>Equipo activo<input id="hw" type="file" accept=".wav"></label>
+<label>JA M-EQ con el mismo ajuste<input id="fx" type="file" accept=".wav"></label>
+<small>WAV de 96 kHz. Se analiza el primer canal. Mantén el desfase por debajo de 100 ms. Todo se procesa localmente.</small>
+<p><button id="compare">Comparar magnitud</button> <button id="save" hidden>Guardar CSV</button></p>
+<div id="msg" role="status"></div><table id="rows"></table></main>
+<script>
+const $=id=>document.getElementById(id),fs=96000,freq=[10,16,20,30,40,60,80,120,160,250,400,500,650,800,1000,1500,2000,2500,3000,4000,5000,6500,8000,10000,12000,15000,18000,20000,25000,30000,40000],N=fs*freq.length,A=Math.round(32768*10**(-30/20));
+let csv='';
+function download(name,data,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}
+function wave(){
+ let b=new ArrayBuffer(44+2*N),v=new DataView(b),s=(i,t)=>[...t].forEach((c,k)=>v.setUint8(i+k,c.charCodeAt(0))),w=(i,x)=>v.setUint32(i,x,true),h=(i,x)=>v.setUint16(i,x,true);
+ s(0,'RIFF');w(4,36+2*N);s(8,'WAVEfmt ');w(16,16);h(20,1);h(22,1);w(24,fs);w(28,2*fs);h(32,2);h(34,16);s(36,'data');w(40,2*N);
+ freq.forEach((f,j)=>{for(let i=0;i<fs;i++)v.setInt16(44+2*(j*fs+i),Math.round(A*Math.sin(2*Math.PI*f*i/fs)*Math.min(1,i/2400,(fs-1-i)/2400)),true)});
+ return b
+}
+$('generate').onclick=()=>download('JA_M-EQ_96k.wav',wave(),'audio/wav')
+function analyse(a){
+ if(a.length<N-fs*.1)throw Error('La captura está incompleta.');
+ for(let i=0;i<a.length;i++)if(Math.abs(a[i])>=.99999)throw Error('Hay muestras al límite. Reduce la ganancia y vuelve a medir.');
+ return freq.map((f,j)=>{
+  let r=0,q=0;
+  for(let i=fs/4;i<3*fs/4;i++){let x=a[j*fs+i],p=2*Math.PI*f*i/fs;r+=x*Math.cos(p);q+=x*Math.sin(p)}
+  let level=20*Math.log10(2*Math.hypot(r,q)/(.5*fs));
+  if(!Number.isFinite(level)||level< -100)return null;
+  return level
+ })
+}
+$('compare').onclick=async()=>{
+ $('save').hidden=true;$('rows').innerHTML='';$('msg').textContent='Analizando…';
+ try{
+ let ctx=new OfflineAudioContext(1,1,fs);
+ async function read(file){
+ if(!file)throw Error('Selecciona las tres capturas.');
+ let b=await file.arrayBuffer();if(new DataView(b).getUint32(24,true)!==fs)throw Error('Se requiere WAV estándar a 96 kHz.');
+ return analyse((await ctx.decodeAudioData(b)).getChannelData(0))}
+ let base=await read($('base').files[0]),hw=await read($('hw').files[0]),fx=await read($('fx').files[0]),ref=await read(new Blob([wave()]));
+ let rows=[['Hz','Equipo dB','Plugin dB','Plugin − equipo dB']];
+ freq.forEach((f,i)=>{if([base,hw,fx,ref].some(x=>x[i]===null)){rows.push([f,'—','—','—']);return}
+ let a=hw[i]-base[i],b=fx[i]-ref[i];rows.push([f,a.toFixed(3),b.toFixed(3),(b-a).toFixed(3)])});
+ $('rows').innerHTML=rows.map(r=>'<tr>'+r.map(n=>'<td>'+n+'</td>').join('')+'</tr>').join('');
+ csv=rows.map(r=>r.join(',')).join('\n');$('save').hidden=false;$('msg').textContent='La raya indica señal insuficiente. La prueba mide amplitud y excluye fase, ruido y distorsión.';
+ }catch(e){$('msg').textContent=e.message}
+}
+$('save').onclick=()=>download('JA_M-EQ_calibracion.csv',csv,'text/csv')
+</script></html>
