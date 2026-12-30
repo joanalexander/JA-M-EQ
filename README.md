@@ -1,22 +1,26 @@
-# JA M4-EQ 0.1.2
+# JA M4-EQ 0.2.0 — Beta de preproducción
 
-Primera versión de prueba, VST3 mono y estéreo. Referencia visual vertical elegida por JA Beats. Las capturas Neutral.png y Smooth.png proceden del editor JUCE a 362 × 1086. El editor abre a 264 × 792 y permite cambiar el tamaño.
+VST3 mono y estéreo. Diseño vertical original de JA Beats con selector B3 integrado, título inferior y biblioteca propia. Las capturas B3_Vocal.png y B3_Browser.png proceden del editor JUCE a 362 × 1086. El editor abre a 264 × 792 y permite cambiar el tamaño.
 
 ## Compilar para FL Studio en Windows x64
 
-1. Extrae el ZIP. CMakeLists.txt, Plugin.cpp y panel.png deben quedar en la raíz del repositorio. Utiliza un repositorio privado nuevo en GitHub.
+1. Extrae el ZIP. Para actualizar el repositorio existente, sube los archivos visibles a la raíz de main y conserva la carpeta .github. Para un repositorio nuevo, usa el ZIP completo. No borres el repositorio ni los proyectos de FL Studio.
 2. Si usas GitHub Desktop, copia todo el contenido extraído a la raíz del repositorio, incluida la carpeta .github. Haz Commit y Push.
 3. Si usas el navegador, entra en Add file → Upload files, sube los archivos visibles extraídos y confirma con Commit changes. Comprueba si aparece .github/workflows/windows.yml. Si falta, usa Add file → Create new file y escribe exactamente `.github/workflows/windows.yml`. Pega todo el contenido de Windows.txt y confirma con Commit changes. Windows.txt es una copia de respaldo.
 4. Abre Actions → JA M-EQ Windows. El flujo se inicia con cada push y también permite Run workflow. Ejecuta las pruebas del motor, compila VST3 con Visual Studio 2022 y prepara el artefacto JA-M-EQ-Windows-x64.
-5. Descarga y extrae ese artefacto. Copia la carpeta completa JA M4-EQ.vst3 en `C:\Program Files\Common Files\VST3`. Conserva su estructura interna. En FL Studio abre Options → Manage plugins → Find installed plugins. Carga JA M-EQ como efecto de mezclador.
+5. Descarga y extrae ese artefacto. Copia la carpeta completa JA M4-EQ.vst3 en `C:\Program Files\Common Files\VST3`. Conserva su estructura interna. En FL Studio abre Options → Manage plugins → Find installed plugins. Carga JA M4-EQ como efecto de mezclador.
 6. Comienza con monitores a bajo volumen. Air y las otras bandas se suman y pueden sobrepasar 0 dBFS. Baja Output antes de aplicar realces fuertes.
 
 ## Uso
 
+- Selector B3: pulsa el nombre para abrir/cerrar el menú, o las flechas laterales para cambiar de preset. Los favoritos solo aparecen dentro del menú. Selecciona ALL, VOX, INST, DRM, BASS, BUS, FAV o USER; desplázate con la rueda, las flechas del teclado o +/−.
+- Guarda tus ajustes con Save as y un nombre único; Rename y Delete operan sobre un preset de usuario seleccionado. Delete pide confirmación. Las estrellas y presets propios se guardan en un archivo XML por usuario bajo JA Beats/JA M4-EQ en la ruta de datos de aplicación del sistema (AppData/Roaming en Windows). Haz una copia de este XML antes de reinstalar el sistema. Los estados de audio se guardan independientemente dentro de los proyectos del DAW. Si dos presets tienen valores idénticos, al reabrir puede aparecer otro nombre equivalente.
+- Los 25 presets (incluido Init) son propios de JA Beats, creados para usos comunes. No se afirma que correspondan a parámetros de UAD/Plugin Alliance. La selección aplica los diez parámetros, incluido Output, Smooth y EQ IN. Ajusta el nivel de salida para cada señal.
+
 - Arrastra verticalmente, usa la rueda o haz doble clic para restablecer. Mantén Shift desde el inicio del arrastre para ajuste fino.
-- El nombre JA M4-EQ funciona como control de salida de −12 a +12 dB. Al pasar sobre una perilla aparece el valor en el encabezado.
+- El nombre JA M4-EQ al pie funciona como control de salida de −12 a +12 dB. Al pasar sobre una perilla aparece el valor en la parte inferior izquierda. Doble clic restablece la salida.
 - EQ IN conmuta entre señal procesada y directa. Smooth reduce un 18 % el realce nominal en dB de Air y un 8 % el realce de 2,5 kHz. Puede afectar levemente otras frecuencias por la suma en paralelo. Es una opción de JA Beats sin calibración de Antelope.
-- El indicador SIGNAL detecta picos de salida desde −40 dBFS y PEAK a partir de 0 dBFS. Son referencias digitales. El plugin no limita la salida.
+- El indicador SIGNAL detecta picos de salida desde −40 dBFS con intensidad gradual y PEAK a partir de 0 dBFS con retención visual de aproximadamente 0,5 s. Son referencias digitales. El plugin no limita la salida.
 - Primer ensayo de escucha sobre una voz con agudos suaves. Prueba Air en 10 kHz, ganancia 2 y las cinco bandas a cero. Iguala el volumen con Output antes de comparar Smooth o bypass.
 
 ## Modelo y límites
@@ -31,10 +35,11 @@ La suma simula la interacción entre bandas. No se ha medido el aumento global d
 
 ## Validación y calibración
 
-- Probado en Linux x86-64 con JUCE 8.0.6, CMake 3.31.6 y GCC. Se compiló el módulo VST3 y se generó su manifiesto. Las pruebas del editor se hacen contra el código compartido JUCE. La compilación de Windows, el escaneo y la automatización desde FL Studio están pendientes.
+- Probado en Linux x86-64 con JUCE 8.0.6, CMake 3.31.6 y GCC. Se compiló el módulo VST3 y se generó su manifiesto. Las pruebas del editor se hacen contra el código compartido JUCE. La compilación de Windows de esta nueva versión, el escaneo, la prueba de reemplazo de la versión previa y la automatización desde FL Studio están pendientes.
 - test.cpp mide impulsos y comprueba los extremos de las campanas, Air OFF, Smooth y aislamiento. measurements.csv recoge los resultados para Air 40 kHz en posición 5, medidos a 10 kHz.
 - verify.cpp comprueba 990 combinaciones de magnitud para los estantes Air, además de automatización en bloques de tamaño variable y bypass. Air.csv incluye fase digital y error de magnitud respecto de la fórmula, sin mediciones físicas. La mayor desviación absoluta de esta cuadrícula fue 0,309 dB redondeando hacia arriba.
-- Smoke.cpp procesa audio, guarda y recupera parámetros, abre dos veces el editor y exporta capturas. Para repetir localmente usa CMake con la opción EDITOR_CHECK.
+- Smoke.cpp procesa audio, guarda y recupera parámetros, abre varias veces el editor, prueba las acciones del navegador de presets contra un archivo temporal aislado y exporta capturas. Para repetir localmente usa CMake con la opción EDITOR_CHECK.
+- TestPresets.cpp verifica los 25 presets en seis frecuencias de muestreo. Preset_Responses.csv recoge la respuesta matemática (no mediciones del hardware).
 - Abre Calibrar.html en un navegador actual para generar un WAV de prueba de 31 segundos y comparar tres capturas. Se comprobó la generación y extracción de magnitudes en JavaScript. Falta validar la importación con grabaciones reales. Empieza por las cinco frecuencias de Air con ganancia 5 y las demás bandas a cero. Después mide cada banda a −5, −2, +2 y +5. Incluye una toma con todos los controles neutros. Conserva WAV y CSV por ajuste. Para estudiar fase, conserva sincronización de muestras y el retardo de la ruta de conversión. La herramienta HTML solo compara magnitudes.
 
 ## Compilación local opcional

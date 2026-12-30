@@ -1,11 +1,22 @@
-# JA M4-EQ 0.1.2
+# JA M4-EQ 0.2.0 — Beta de preproducción
 
-Para actualizar el repositorio existente, sube el contenido del ZIP de actualización a la raíz de la rama main y confirma con Commit changes. Conserva .github/workflows/windows.yml y el resto de archivos. La acción y el ZIP de Windows conservan sus nombres originales. El paquete VST3 interno se llama JA M4-EQ.vst3.
+- Selector B3 de altura intermedia, cristal oscuro integrado, borde fino, categoría y flechas discretas. Estrella únicamente en el navegador.
+- Título único JA M4-EQ al pie; conserva el ajuste de salida.
+- Iluminación de LED tipo lente convexa, señal de intensidad gradual, indicador de pico con retención y botones iluminados.
+- 25 presets originales, incluido Init; categorías, favoritos persistentes, presets del usuario, guardar, renombrar y eliminar con confirmación.
+- Engine.h sin modificaciones; conserva la respuesta, el modelo Smooth, el identificador VST3 y los diez IDs de parámetros de 0.1.2.
+- Añadida validación de presets; checkEQ compila también verifyEQ y checkPresets para que el workflow existente ejecute los tres tests sin modificación.
 
-El identificador VST3 y el estado de parámetros se mantienen. Cierra FL Studio, guarda el VST3 anterior fuera de las rutas de plugins y coloca la nueva carpeta completa en su lugar. Evita que el escáner encuentre ambas versiones al mismo tiempo. Vuelve a escanear y comprueba el nombre en una instancia nueva. El mezclador puede conservar su propio alias.
+## Actualizar
 
-## Medición de Smooth
+Extrae el ZIP de actualización y carga todos los archivos visibles en la raíz de la rama main del repositorio existente. Conserva .github/workflows/windows.yml. Confirma con Commit changes. Sigue el flujo JA M-EQ Windows en Actions y descarga el artefacto JA-M-EQ-Windows-x64 cuando termine correctamente. El módulo se llama JA M4-EQ.vst3.
 
-Resultados en Smooth_AB.csv. La prueba Smoke.cpp usa el procesador de JUCE, entrada senoidal a −40 dBFS y RMS relativo de la segunda mitad de cada segundo. Se prueba cada frecuencia con Smooth apagado y encendido, sin cambios de nivel adicionales. El ajuste aproximado de la captura es SUB −2,7, 40 Hz, 160 Hz, 650 Hz y 2,5 kHz a −5, selector Air en 2,5 kHz, Air Gain en 10, salida en 0 dB y EQ IN encendido.
+Cierra FL Studio, guarda el VST3 anterior fuera de las rutas de plugins y coloca el nuevo módulo completo en su lugar. Evita duplicados. Reescanea y prueba un proyecto anterior, además de una instancia nueva.
 
-Smooth modifica el realce de Air y de la banda de 2,5 kHz. Es estático. No detecta sibilancias ni limita picos. Con Air Gain en cero y sin realce de 2,5 kHz no habrá diferencia. Se conserva el algoritmo de la versión anterior. Para comparar, empieza con el volumen de escucha bajo, la salida sin saturación y ajusta la ganancia antes del plugin si PEAK se enciende.
+## Qué no cambia
+
+Smooth es una modificación estática del realce de Air y 2,5 kHz; no es un de-esser, limitador ni un modelo medido del producto de Antelope. El DSP sigue usando las curvas analíticas y las hipótesis descritas en README.md. Smooth_AB.csv contiene los resultados previos/del motor sin modificaciones.
+
+## Pendientes
+
+Consulta Produccion.md. Esta versión no es todavía el lanzamiento comercial.

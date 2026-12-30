@@ -1,9 +1,17 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <cstdio>
+#include "PresetStore.h"
 using namespace juce;
-static void verify(bool b){if(!b)std::abort();}
+#define verify(b) do { if (!(b)) { std::fprintf(stderr,"FAIL line %d: %s\n",__LINE__,#b); std::abort(); } } while(false)
 int main(){
  ScopedJuceInitialiser_GUI init;
+ const auto qa=File::createTempFile("xml");qa.deleteFile();
+ juce::String qaPath=qa.getFullPathName();
+ #if JUCE_WINDOWS
+ _putenv_s("JA_M4EQ_TEST_PRESETS_PATH",qaPath.toRawUTF8());
+ #else
+ setenv("JA_M4EQ_TEST_PRESETS_PATH",qaPath.toRawUTF8(),1);
+ #endif
  std::unique_ptr<AudioProcessor> fx(createPluginFilter());
  auto& p=fx->getParameters();
  verify(p.size()==10);
@@ -19,6 +27,49 @@ int main(){
   FileOutputStream f(File::getCurrentWorkingDirectory().getChildFile(name));
   f.setPosition(0);f.truncate();verify(PNGImageFormat().writeImageToStream(image,f));
  };
+ // Test real UI hit regions and persistent preset library with an isolated file.
+ {
+  std::unique_ptr<AudioProcessorEditor> ed(fx->createEditorIfNeeded());ed->setSize(362,1086);
+  auto hit=[&](float x,float y){
+   auto pos=Point<float>{x*ed->getWidth()/724.f,y*ed->getHeight()/2172.f};
+   auto t=Time::getCurrentTime();
+   MouseEvent ev(Desktop::getInstance().getMainMouseSource(),pos,ModifierKeys::leftButtonModifier,
+                 0,0,0,0,0,ed.get(),ed.get(),t,pos,t,1,false);
+   ed->mouseDown(ev);ed->mouseUp(ev);
+  };
+  auto screenshot=[&](String name){
+   auto img=ed->createComponentSnapshot(ed->getLocalBounds());
+   FileOutputStream f(File::getCurrentWorkingDirectory().getChildFile(name));
+   f.setPosition(0);f.truncate();verify(PNGImageFormat().writeImageToStream(img,f));
+  };
+  hit(340,116); // browser ALL
+  hit(260,234); // VOX
+  hit(630,367); // favourite first vocal preset
+  ja::PresetBook disk(ja::PresetBook::location());verify(disk.favourite("v_air"));
+  hit(345,367); // select Vocal Air
+  auto e=ja::PresetBook::factoryEntry(1);
+  for(int i=0;i<10;i++){
+   auto* rp=dynamic_cast<RangedAudioParameter*>(p[i]);verify(rp!=nullptr);
+   verify(std::abs(rp->convertFrom0to1(rp->getValue())-e.values[i])<.011f);
+  }
+  screenshot("B3_Vocal.png");
+  hit(345,116);screenshot("B3_Browser.png");
+  hit(160,903);auto* input=(TextEditor*)nullptr;
+  for(auto* c:ed->getChildren())if(auto* te=dynamic_cast<TextEditor*>(c))input=te;
+  verify(input&&input->isVisible());input->setText("QA Vocal",false);
+  hit(600,903);
+  ja::PresetBook after(ja::PresetBook::location());auto user=after.filtered("USER");verify(user.size()==1&&user[0].name=="QA Vocal");
+  hit(345,903);verify(input->isVisible());input->setText("QA Edited",false);hit(600,903);
+  ja::PresetBook renamed(ja::PresetBook::location());verify(renamed.filtered("USER")[0].name=="QA Edited");
+  hit(590,903);hit(590,903);
+  ja::PresetBook deleted(ja::PresetBook::location());verify(deleted.filtered("USER").empty());
+  hit(345,116); // close browser
+  hit(611,116); // next preset
+  verify(p[6]->getValue()>0.f);
+ }
+ // Reset to the default flat values before the existing DSP checks.
+ for(auto* param:p)param->setValueNotifyingHost(param->getDefaultValue());
+ fx->prepareToPlay(48000,512);
  snap("Neutral.png");
  p[6]->setValueNotifyingHost(.5f);
  p[8]->setValueNotifyingHost(1);
@@ -68,5 +119,6 @@ int main(){
   verify(a.getSample(0,0)==.25f && a.getMagnitude(0,1,a.getNumSamples()-1)==0.f);
  }
  fx->releaseResources();
- puts("PASS: editor, stereo, processing, state, reopen");
+ qa.deleteFile();
+ puts("PASS: editor, stereo, processing, state, reopen, presets, favourites, save, rename, delete");
 }
