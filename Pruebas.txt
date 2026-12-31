@@ -1,0 +1,16 @@
+JA M4-EQ 0.3.0 | DSP C++17 | Linux x64
+PASS test
+PASS verify
+PASS TestPresets
+PASS TestCircuit
+PASS TestLegacy
+PASS rate 44100: clean/bypass, Air 15, Air bypass, automation, stereo, block independence
+PASS rate 48000: clean/bypass, Air 15, Air bypass, automation, stereo, block independence
+PASS rate 88200: clean/bypass, Air 15, Air bypass, automation, stereo, block independence
+PASS rate 96000: clean/bypass, Air 15, Air bypass, automation, stereo, block independence
+PASS rate 176400: clean/bypass, Air 15, Air bypass, automation, stereo, block independence
+PASS rate 192000: clean/bypass, Air 15, Air bypass, automation, stereo, block independence
+Alias 10 kHz -> 18 kHz: 1x -26.41 dBFS, 8x -106.92 dBFS, reduction 80.51 dB
+PASS 36 scenario groups. Latency: 16 samples.
+Legacy comparison: 180 states, 360000 samples, max absolute deviation 0 (aligned by 16 samples)
+PASS C++ syntax Plugin.cpp + Smoke.cpp, real JUCE 8.0.6 headers, BinaryData declarations only. Windows build and UI runtime pending.

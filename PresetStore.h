@@ -16,12 +16,12 @@ class PresetBook {
  StringArray fav;
  unsigned revision=0;
  bool persist(){
-  XmlElement xml("JA_M4_PRESETS");xml.setAttribute("version",1);
+  XmlElement xml("JA_M4_PRESETS");xml.setAttribute("version",2);
   for(auto& id:fav)xml.createNewChildElement("Favourite")->setAttribute("id",id);
   for(auto& u:users){
    auto* e=xml.createNewChildElement("Preset");
    e->setAttribute("id",u.id);e->setAttribute("name",u.name);
-   for(int i=0;i<10;i++)e->setAttribute("p"+String(i),double(u.values[i]));
+   for(int i=0;i<Count;i++)e->setAttribute("p"+String(i),double(u.values[i]));
   }
   if(!file.getParentDirectory().createDirectory().wasOk())return false;
   TemporaryFile temp(file);
@@ -29,10 +29,10 @@ class PresetBook {
   return temp.overwriteTargetFileWithTemporary();
  }
  static bool valid(Values v){
-  for(int i=0;i<10;i++){
-   float lo=i==7?-12.f:i<5?-5.f:0.f, hi=i<6?5.f:i==6?10.f:i==7?12.f:1.f;
-   if(!std::isfinite(v[i])||v[i]<lo||v[i]>hi)return false;
-   if(i==5||i>=8)if(std::abs(v[i]-std::round(v[i]))>.001f)return false;
+  for(int i=0;i<Count;i++){
+   auto sp=specs[i];
+   if(!std::isfinite(v[i])||v[i]<sp.lo||v[i]>sp.hi)return false;
+   if(isBool(i)||isChoice(i))if(std::abs(v[i]-std::round(v[i]))>.001f)return false;
   }
   return true;
  }
@@ -51,7 +51,7 @@ public:
     }else if(e->hasTagName("Preset")&&users.size()<500){
      PresetEntry p{e->getStringAttribute("id"),"USER",e->getStringAttribute("name").trim(),{},true};
      if(!p.id.startsWith("u_")||p.id.length()>100||p.name.isEmpty()||p.name.length()>48)continue;
-     for(int i=0;i<10;i++)p.values[i]=float(e->getDoubleAttribute("p"+String(i),NAN));
+     for(int i=0;i<Count;i++)p.values[i]=float(e->getDoubleAttribute("p"+String(i),i<10?NAN:specs[i].init));
      if(valid(p.values)&&!find(p.id).id.isNotEmpty())users.push_back(p);
     }
    }
@@ -99,7 +99,7 @@ public:
  String matching(Values v,const String& preferred={})const{
   auto equal=[&](const PresetEntry& p){
    if(p.id.isEmpty())return false;
-   for(int i=0;i<10;i++)if(std::abs(v[i]-p.values[i])>.011f)return false;return true;};
+   for(int i=0;i<Count;i++)if(std::abs(v[i]-p.values[i])>.011f)return false;return true;};
   if(equal(find(preferred)))return preferred;
   for(auto& e:all())if(equal(e))return e.id;
   return {};

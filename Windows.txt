@@ -1,4 +1,4 @@
-name: JA M-EQ Windows
+name: JA M4-EQ Windows
 on: [push, workflow_dispatch]
 permissions:
   contents: read
@@ -13,6 +13,6 @@ jobs:
       - run: cmake --build build --config Release --target JAMEQ_VST3 --parallel 2
       - uses: actions/upload-artifact@v4
         with:
-          name: JA-M-EQ-Windows-x64
+          name: JA-M4-EQ-0.3.0-Windows-x64
           path: build/JAMEQ_artefacts/Release/VST3/
           if-no-files-found: error
